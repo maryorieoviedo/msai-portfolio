@@ -275,6 +275,17 @@
     });
   }
 
+  // The chat button steps aside while it would cover the controls of my clip.
+  var film = document.querySelector('.clip video');
+  function stepAside() {
+    var c = film.getBoundingClientRect(), b = $('chat-toggle').getBoundingClientRect();
+    var covers = b.top < c.bottom + 8 && b.bottom > c.top && b.left < c.right && b.right > c.left;
+    $('chat-toggle').style.visibility = covers && $('chat-panel').hidden ? 'hidden' : '';
+  }
+  ['scroll', 'resize', 'load'].forEach(function (name) { window.addEventListener(name, stepAside, { passive: true }); });
+  $('chat-toggle').addEventListener('click', stepAside);
+  stepAside();
+
   // Cloudflare Turnstile, the "are you human?" check on the form and the chat. Only needed on my live address.
   var check = document.createElement('script');
   check.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';

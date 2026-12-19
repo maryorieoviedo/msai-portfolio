@@ -140,7 +140,7 @@
           <div class="extra" aria-hidden="true">
             <label for="leave_blank">Leave this box empty</label>
             <input id="leave_blank" name="leave_blank" tabindex="-1" autocomplete="off">
-          </div>
+          </div><div class="cf-turnstile" data-sitekey="0x4AAAAAAGb8icVhK9ToSVnX" data-theme="light" style="min-height:65px;margin-bottom:16px"></div>
           <button class="send" type="submit">Send</button>
           <p class="status" id="contact-status" role="alert"></p>
         </form>
@@ -201,7 +201,7 @@
     $('contact-status').textContent = '';
     post('/api/contact', Object.fromEntries(new FormData(form))).then(function (result) {
       button.disabled = false;
-      if (!result.ok) { $('contact-status').textContent = result.message || WENT_WRONG; return; }
+      if (!result.ok) { $('contact-status').textContent = result.message || WENT_WRONG; if (window.turnstile) turnstile.reset(); return; }
       form.hidden = true;
       $('contact-thanks').hidden = false;
       $('contact-thanks').focus();
@@ -251,6 +251,12 @@
       button.disabled = false;
     });
   });
+
+  // Cloudflare Turnstile, the "are you human?" check on the form. Only needed on my live address.
+  var check = document.createElement('script');
+  check.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  check.async = true;
+  document.head.appendChild(check);
 })();
 </script>
 <script src="../../assets/feedback.js" defer></script>

@@ -4,7 +4,7 @@
 //   - POST /api/contact emails me a visitor's message, through Resend.
 //   - POST /api/chat answers questions about me, through Google Gemini.
 //   - Everything else is a 404.
-// Secrets, kept in Cloudflare only: RESEND_API_KEY, CONTACT_TO, GEMINI_API_KEY.
+// Secrets, kept in Cloudflare only: RESEND_API_KEY, CONTACT_TO, GEMINI_API_KEY, TURNSTILE_SECRET.
 
 import pageHtml from "./index.html";
 import vision from "./knowledge/vision.md";
@@ -67,7 +67,7 @@ async function contact(data, env) {
   if (email.length > MAX_EMAIL) return answer(400, "Please keep the email under 200 characters.");
   if (message.length > MAX_MESSAGE) return answer(400, "Please keep the message under 5,000 characters.");
   if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email)) return answer(400, "Please check your email address.");
-
+  if (!(await isHuman(data["cf-turnstile-response"], env))) return answer(403, "Please complete the Cloudflare verification and try again.");
   if (!env.RESEND_API_KEY || !env.CONTACT_TO) {
     console.error("Contact form: a secret is missing.");
     return answer(500, WENT_WRONG);
@@ -218,6 +218,26 @@ async function readJson(request) {
 async function reason(response) {
   const body = await response.text().catch(() => "");
   return `status ${response.status} ${body.replace(/[^\s"'<>]+@[^\s"'<>]+/g, "[email]").replace(/\s+/g, " ").slice(0, 300)}`;
+}
+
+// Asks Cloudflare Turnstile whether the visitor passed the check on the form. If in doubt, no.
+async function isHuman(token, env) {
+  if (!env.TURNSTILE_SECRET) console.error("Turnstile: TURNSTILE_SECRET is missing.");
+  if (!env.TURNSTILE_SECRET || !text(token)) return false;
+  try {
+    const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const result = await check.json();
+    if (!result.success) console.warn(`Turnstile refused: ${(result["error-codes"] ?? []).join(", ")}`);
+    return result.success === true;
+  } catch (error) {
+    console.error(`Turnstile could not be reached: ${error.name}.`);
+    return false;
+  }
 }
 
 // The page gives no dates for some roles, so a reply may not present a job as current.

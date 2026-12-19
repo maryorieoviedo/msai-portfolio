@@ -10,6 +10,29 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/style.css">
+<style>
+[hidden]{display:none!important}
+.live-link{font-weight:600;margin:-12px 0 32px}
+.contact{max-width:560px}
+.contact label,.chat label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.contact input,.contact textarea,.chat textarea{width:100%;border:1px solid #8A94A6;border-radius:8px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff}
+.contact input,.contact textarea{margin-bottom:16px}
+.contact textarea{min-height:140px;resize:vertical}
+.contact .extra{position:absolute;left:-9999px}
+.send{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}
+.send:hover{background:var(--blue-dark)}
+.send:disabled{opacity:.6;cursor:default}
+.status{margin:14px 0 0;color:#B42323;font-weight:600}
+.chat{position:fixed;right:18px;bottom:18px;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:min(360px,calc(100vw - 36px))}
+.chat-panel{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(16,24,40,.2);padding:16px;max-height:calc(100vh - 100px);overflow:auto}
+.chat-panel h2{font-size:18px;margin:0 0 10px}
+.chat-log{height:240px;max-height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.chat-log p{margin:0;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
+.chat-log .them{background:#F0F3F8;align-self:flex-start}
+.chat-log .you{background:var(--blue);color:#fff;align-self:flex-end;max-height:120px;overflow-y:auto}
+.chat textarea{min-height:62px;max-height:120px;resize:vertical;margin-bottom:8px;display:block}
+.chat small{display:block;font-size:12px;line-height:1.45;color:var(--ink-soft);margin-top:10px}
+</style>
 </head>
 <body>
 
@@ -17,7 +40,7 @@
   <a class="badge" href="#top">Maryorie Oviedo</a>
   <a class="pill" href="#projects">Projects</a>
   <a class="pill" href="#education">Education &amp; Experience</a>
-  <a class="pill" href="../../">All students</a>
+  <a class="pill" href="https://rodolfocapdevilla-au.github.io/msai-portfolio/">All students</a>
   <span class="spacer"></span>
   <a class="pill" href="https://atlantisuniversity.edu/program/master-of-science-in-artificial-intelligence/" target="_blank" rel="noopener">MS in AI</a>
 </nav>
@@ -43,6 +66,9 @@
     <main>
       <!-- EDIT 1 — and here -->
       <h1>Maryorie Oviedo</h1>
+
+      <!-- Shown only on the class site, where the form and the chat cannot work -->
+      <p class="live-link" data-show="class-site" hidden><a href="https://maryorie-oviedo.maryorieoviedo1990.workers.dev/">Write to me, or ask my assistant ›</a></p>
 
       <!-- ===== EDIT 4 of 5 — one or two true sentences. Not a job title. ===== -->
       <p class="quote">
@@ -101,6 +127,26 @@
         </div>
       </div>
 
+      <!-- Shown only on my live address -->
+      <section data-show="live" hidden>
+        <h2 id="contact">Contact</h2>
+        <form class="contact" id="contact-form" novalidate>
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email">
+          <label for="message">Message</label>
+          <textarea id="message" name="message"></textarea>
+          <div class="extra" aria-hidden="true">
+            <label for="leave_blank">Leave this box empty</label>
+            <input id="leave_blank" name="leave_blank" tabindex="-1" autocomplete="off">
+          </div>
+          <button class="send" type="submit">Send</button>
+          <p class="status" id="contact-status" role="alert"></p>
+        </form>
+        <p id="contact-thanks" role="status" tabindex="-1" hidden>Thank you. Your message was sent, and I will read it soon.</p>
+      </section>
+
       <footer>
         MS in Artificial Intelligence · Atlantis University
       </footer>
@@ -109,6 +155,104 @@
   </div>
 </div>
 
+<!-- Shown only on my live address -->
+<section id="chat" class="chat" data-show="live" aria-label="Chat with my assistant" hidden>
+  <div class="chat-panel" id="chat-panel" hidden>
+    <h2>Ask about Maryorie</h2>
+    <div class="chat-log" id="chat-log" role="log" tabindex="0" aria-label="Conversation">
+      <p class="them">Hello. I am Maryorie's AI assistant. Ask me about Maryorie's work, studies or projects.</p>
+    </div>
+    <form id="chat-form" novalidate>
+      <label for="question">Your question</label>
+      <textarea id="question" name="question" rows="2"></textarea>
+      <button class="send" type="submit">Ask</button>
+    </form>
+    <small>AI assistant · may be wrong · messages are processed by Google Gemini</small>
+    <small>Google may use what you type to improve its products, so please do not share private information.</small>
+  </div>
+  <button class="send" id="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-panel">Ask my assistant</button>
+</section>
+
+<script>
+(function () {
+  var onClassSite = /(^|\.)github\.io$/.test(location.hostname);
+  document.querySelectorAll('[data-show]').forEach(function (el) {
+    el.hidden = el.dataset.show !== (onClassSite ? 'class-site' : 'live');
+  });
+  if (onClassSite) return;
+
+  var WENT_WRONG = 'Something went wrong. Please try again.';
+  function $(id) { return document.getElementById(id); }
+  function post(path, data) {
+    return fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, message: WENT_WRONG }; });
+  }
+
+  // Contact form. Every rule is checked in worker.js.
+  var form = $('contact-form');
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var button = form.querySelector('button');
+    button.disabled = true;
+    $('contact-status').textContent = '';
+    post('/api/contact', Object.fromEntries(new FormData(form))).then(function (result) {
+      button.disabled = false;
+      if (!result.ok) { $('contact-status').textContent = result.message || WENT_WRONG; return; }
+      form.hidden = true;
+      $('contact-thanks').hidden = false;
+      $('contact-thanks').focus();
+    });
+  });
+
+  // Chat. Replies are added with textContent, so they are never run as HTML.
+  var questions = [];
+  var chatForm = $('chat-form'), box = $('question'), log = $('chat-log');
+  function say(who, words) {
+    var p = document.createElement('p');
+    p.className = who;
+    p.textContent = words;
+    log.appendChild(p);
+    log.scrollTop = log.scrollHeight;
+    return p;
+  }
+  function toggle(open) {
+    $('chat-panel').hidden = !open;
+    $('chat-toggle').setAttribute('aria-expanded', open);
+    $('chat-toggle').textContent = open ? 'Close' : 'Ask my assistant';
+    (open ? box : $('chat-toggle')).focus();
+  }
+  $('chat-toggle').addEventListener('click', function () { toggle($('chat-panel').hidden); });
+  $('chat').addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !$('chat-panel').hidden) toggle(false);
+  });
+  box.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      chatForm.requestSubmit();
+    }
+  });
+  chatForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var button = chatForm.querySelector('button');
+    var question = box.value.trim();
+    if (!question || button.disabled) return;
+    button.disabled = true;
+    box.value = '';
+    say('you', question);
+    var waiting = say('them', 'Thinking…');
+    post('/api/chat', { questions: questions.concat(question) }).then(function (result) {
+      waiting.textContent = result.message || WENT_WRONG;
+      log.scrollTop = log.scrollHeight;
+      if (result.ok) questions.push(question);
+      button.disabled = false;
+    });
+  });
+})();
+</script>
 <script src="../../assets/feedback.js" defer></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
 .chat{position:fixed;right:18px;bottom:18px;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:min(360px,calc(100vw - 36px))}
 .chat-panel{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(16,24,40,.2);padding:16px;max-height:calc(100vh - 100px);overflow:auto}
 .chat-panel h2{font-size:18px;margin:0 0 10px}
-.chat-log{height:300px;max-height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.chat-log{height:300px;max-height:34vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .chat-log p{flex-shrink:0;margin:0;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
 .chat-log .them{background:#F0F3F8;align-self:flex-start}
 .chat-log .you{background:var(--blue);color:#fff;align-self:flex-end;max-height:120px;overflow-y:auto}
@@ -164,7 +164,7 @@
     </div>
     <form id="chat-form" novalidate>
       <label for="question">Your question</label>
-      <textarea id="question" name="question" rows="2"></textarea>
+      <textarea id="question" name="question" rows="2"></textarea><div id="chat-check" style="min-height:65px;margin-bottom:8px"></div>
       <button class="send" type="submit">Ask</button>
     </form>
     <small>AI assistant · may be wrong · messages are processed by Google Gemini</small>
@@ -220,7 +220,7 @@
     return p;
   }
   function toggle(open) {
-    $('chat-panel').hidden = !open;
+    $('chat-panel').hidden = !open; showChatCheck();
     $('chat-toggle').setAttribute('aria-expanded', open);
     $('chat-toggle').textContent = open ? 'Close' : 'Ask my assistant';
     (open ? box : $('chat-toggle')).focus();
@@ -244,18 +244,42 @@
     box.value = '';
     say('you', question);
     var waiting = say('them', 'Thinking…');
-    post('/api/chat', { questions: questions.concat(question) }).then(function (result) {
+    chatToken().then(function (token) { return post('/api/chat', { questions: questions.concat(question), 'cf-turnstile-response': token }); }).then(function (result) {
       waiting.textContent = result.message || WENT_WRONG;
       log.scrollTop = log.scrollHeight;
-      if (result.ok) questions.push(question);
+      if (result.ok) questions.push(question); else if (!box.value) box.value = question;
       button.disabled = false;
+      if (chatCheck) turnstile.reset(chatCheck); // each check is good for one question
     });
   });
 
-  // Cloudflare Turnstile, the "are you human?" check on the form. Only needed on my live address.
+  // The check in the chat box is drawn the first time the box is open.
+  var chatCheck;
+  function showChatCheck() {
+    if (chatCheck || !window.turnstile || $('chat-panel').hidden) return;
+    var area = $('chat-check');
+    chatCheck = turnstile.render(area, {
+      sitekey: document.querySelector('.cf-turnstile').dataset.sitekey,
+      theme: 'light',
+      size: area.clientWidth < 300 ? 'compact' : 'flexible'
+    });
+  }
+  // Gives the result of the check, waiting up to 15 seconds for it.
+  function chatToken() {
+    return new Promise(function (done) {
+      var tries = 0;
+      (function look() {
+        var token = chatCheck && turnstile.getResponse(chatCheck);
+        if (token || ++tries > 60) done(token || ''); else setTimeout(look, 250);
+      })();
+    });
+  }
+
+  // Cloudflare Turnstile, the "are you human?" check on the form and the chat. Only needed on my live address.
   var check = document.createElement('script');
   check.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
   check.async = true;
+  check.onload = showChatCheck;
   document.head.appendChild(check);
 })();
 </script>

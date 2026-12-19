@@ -139,7 +139,7 @@ async function chat(data, env) {
     return answer(400, "Please keep your question under 500 characters.");
   }
   if (OVERRIDES.some((pattern) => pattern.test(question.replace(/\s+/g, " ")))) return answer(200, REFUSAL);
-
+  if (!(await isHuman(data["cf-turnstile-response"], env))) return answer(403, "Please complete the Cloudflare verification and ask again.");
   if (!env.GEMINI_API_KEY) {
     console.error("Chatbot: GEMINI_API_KEY is missing.");
     return answer(500, UNAVAILABLE);
@@ -220,7 +220,7 @@ async function reason(response) {
   return `status ${response.status} ${body.replace(/[^\s"'<>]+@[^\s"'<>]+/g, "[email]").replace(/\s+/g, " ").slice(0, 300)}`;
 }
 
-// Asks Cloudflare Turnstile whether the visitor passed the check on the form. If in doubt, no.
+// Asks Cloudflare Turnstile whether the visitor passed the check on the form or the chat. If in doubt, no.
 async function isHuman(token, env) {
   if (!env.TURNSTILE_SECRET) console.error("Turnstile: TURNSTILE_SECRET is missing.");
   if (!env.TURNSTILE_SECRET || !text(token)) return false;

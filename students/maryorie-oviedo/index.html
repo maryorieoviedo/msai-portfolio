@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <style>
 [hidden]{display:none!important}
-.live-link{font-weight:600;margin:-12px 0 32px}
+.live-link{font-weight:600;margin:-12px 0 32px} .clip{margin:0 0 24px} @media (max-width:860px){.cols{display:flex;flex-direction:column;align-items:stretch;gap:0} .cols>main{display:contents} .cols>main>*{order:3} .cols>main>h1{order:0;margin-top:0} .cols>main>.live-link,.cols>main>.clip{order:1} .cols>aside{order:2;margin-bottom:32px}} /* on a phone: name, clip, then photo */
 .contact{max-width:560px}
 .contact label,.chat label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
 .contact input,.contact textarea,.chat textarea{width:100%;border:1px solid #8A94A6;border-radius:8px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff}
@@ -66,7 +66,7 @@
     <main>
       <!-- EDIT 1 — and here -->
       <h1>Maryorie Oviedo</h1>
-
+      <figure class="clip"><video src="my_clip.mp4" poster="my_clip-poster.jpg" width="720" height="1062" controls playsinline preload="none" aria-label="Maryorie Oviedo talks about Moka Jewelry, in Spanish, with subtitles" style="display:block;width:auto;height:auto;max-width:100%;max-height:min(460px,65vh);aspect-ratio:720/1062;border-radius:12px;background:#000"></video><figcaption style="margin-top:8px;font-size:.95rem">Behind the scenes of a Moka Jewelry campaign, in my own words (27 seconds, in Spanish with subtitles).</figcaption></figure>
       <!-- Shown only on the class site, where the form and the chat cannot work -->
       <p class="live-link" data-show="class-site" hidden><a href="https://maryorie-oviedo.maryorieoviedo1990.workers.dev/">Write to me, or ask my assistant ›</a></p>
 

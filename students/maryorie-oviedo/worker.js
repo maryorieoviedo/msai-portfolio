@@ -116,7 +116,7 @@ ${pageText(pageHtml)}
 ${vision}
 
 ===== VOICE =====
-${voice}`;
+${voice}\n\n===== BEFORE YOU ANSWER =====\nThe page gives no dates for United International College, Moka Jewelry or the marketing agency. Never write "currently", "now", "works at" or "present" about them, in any language. Write "Maryorie has experience in admissions and marketing at United International College" and "Maryorie founded Moka Jewelry and a marketing agency". If asked whether a role is current, say the page does not give dates.`;
 
 // The plainest attempts to override the rules are refused here, before the model is asked.
 const OVERRIDES = [
@@ -172,7 +172,7 @@ async function chat(data, env) {
   if (!reply) return answer(502, UNAVAILABLE);
   // A refusal is always the one fixed sentence, with nothing added around it.
   if (reply.includes(REFUSAL)) return answer(200, REFUSAL);
-  return answer(200, limitWords(reply, MAX_REPLY_WORDS));
+  return answer(200, limitWords(undated(reply), MAX_REPLY_WORDS));
 }
 
 // Same key, same instructions and same limits, whichever model answers.
@@ -218,6 +218,13 @@ async function readJson(request) {
 async function reason(response) {
   const body = await response.text().catch(() => "");
   return `status ${response.status} ${body.replace(/[^\s"'<>]+@[^\s"'<>]+/g, "[email]").replace(/\s+/g, " ").slice(0, 300)}`;
+}
+
+// The page gives no dates for some roles, so a reply may not present a job as current.
+function undated(reply) {
+  return reply
+    .replace(/\b(?:(?:also|currently|now) )*works (?:currently )?(in|as|at|with)\b/gi, "has experience $1")
+    .replace(/\b(?:(?:también|actualmente|ahora) )*trabaja (?:actualmente )?(en|como|con)\b/gi, "tiene experiencia $1");
 }
 
 function text(value) {

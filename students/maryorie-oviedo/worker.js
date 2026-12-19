@@ -45,7 +45,7 @@ export default {
       if (!data) return answer(400, "That message could not be read, or it is too long.");
       return url.pathname === "/api/contact" ? contact(data, env) : chat(data, env);
     }
-
+    if (url.pathname === "/my_clip.mp4" && ["GET", "HEAD"].includes(request.method)) return clip(request, env);
     if (SHARED_FILES.includes(url.pathname) && ["GET", "HEAD"].includes(request.method)) {
       return fetch(CLASS_SITE + url.pathname);
     }
@@ -273,4 +273,31 @@ function pageText(html) {
 
 function answer(status, message) {
   return Response.json({ ok: status === 200, message }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+// ---------- Clip ----------
+
+// Sends the piece of the video the player asks for. Safari on iPhone does not play a video without this.
+async function clip(request, env) {
+  const file = await env.ASSETS.fetch(new URL("/my_clip.mp4", request.url));
+  if (!file.ok) return file;
+  const bytes = await file.arrayBuffer();
+  const size = bytes.byteLength;
+  const headers = { "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600" };
+  const send = (body, status) => new Response(request.method === "HEAD" ? null : body, { status, headers });
+
+  const asked = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") ?? "");
+  if (!asked || (!asked[1] && !asked[2])) {
+    headers["Content-Length"] = String(size);
+    return send(bytes, 200);
+  }
+  const start = asked[1] ? Number(asked[1]) : Math.max(0, size - Number(asked[2]));
+  const end = asked[1] && asked[2] ? Math.min(Number(asked[2]), size - 1) : size - 1;
+  if (start > end) {
+    headers["Content-Range"] = `bytes */${size}`;
+    return send(null, 416);
+  }
+  headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+  headers["Content-Length"] = String(end - start + 1);
+  return send(bytes.slice(start, end + 1), 206);
 }

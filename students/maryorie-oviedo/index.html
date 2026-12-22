@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <style>
 [hidden]{display:none!important}
-.live-link{font-weight:600;margin:-12px 0 32px} .clip{margin:0 0 24px} @media (max-width:860px){.cols{display:flex;flex-direction:column;align-items:stretch;gap:0} .cols>main{display:contents} .cols>main>*{order:3} .cols>main>h1{order:0;margin-top:0} .cols>main>.live-link,.cols>main>.clip{order:1} .cols>aside{order:2;margin-bottom:32px}} /* on a phone: name, clip, then photo */
+.live-link{font-weight:600;margin:-12px 0 24px} .clip{margin:0 0 24px} @media (max-width:860px){.cols{display:flex;flex-direction:column;align-items:stretch;gap:0} .cols>main{display:contents} .cols>main>*{order:3} .cols>main>h1{order:0;margin-top:0} .cols>main>.live-link,.cols>main>.quote,.cols>main>.clip{order:1} .cols>aside{order:2;margin-bottom:32px}} /* on a phone: name, one line, clip, then photo */
 .contact{max-width:560px}
 .contact label,.chat label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
 .contact input,.contact textarea,.chat textarea{width:100%;border:1px solid #8A94A6;border-radius:8px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff}
@@ -66,39 +66,34 @@
     <main>
       <!-- EDIT 1 — and here -->
       <h1>Maryorie Oviedo</h1>
-      <figure class="clip"><video src="my_clip.mp4" poster="my_clip-poster.jpg" width="720" height="1062" controls playsinline preload="none" aria-label="Maryorie Oviedo talks about Moka Jewelry, in Spanish, with subtitles" style="display:block;width:auto;height:auto;max-width:100%;max-height:min(460px,65vh);aspect-ratio:720/1062;border-radius:12px;background:#000"></video><figcaption style="margin-top:8px;font-size:.95rem">Behind the scenes of a Moka Jewelry campaign, in my own words (27 seconds, in Spanish with subtitles).</figcaption></figure>
       <!-- Shown only on the class site, where the form and the chat cannot work -->
       <p class="live-link" data-show="class-site" hidden><a href="https://maryorie-oviedo.maryorieoviedo1990.workers.dev/">Write to me, or ask my assistant ›</a></p>
-
       <!-- ===== EDIT 4 of 5 — one or two true sentences. Not a job title. ===== -->
       <p class="quote">
         I love turning small brands into stories people remember. I built Moka Jewelry from scratch, and now I want to learn how AI can help small businesses grow.
       </p>
+      <figure class="clip"><video src="my_clip.mp4" poster="my_clip-poster.jpg" width="720" height="1062" controls playsinline preload="none" aria-label="Maryorie Oviedo talks about Moka Jewelry, in Spanish, with subtitles" style="display:block;width:auto;height:auto;max-width:100%;max-height:min(460px,65vh);aspect-ratio:720/1062;border-radius:12px;background:#000"></video><figcaption style="margin-top:8px;font-size:.95rem">Behind the scenes of a Moka Jewelry campaign, in my own words (27 seconds, in Spanish with subtitles).</figcaption></figure>
 
       <!-- ===== EDIT 5 of 5 — four project cards ===== -->
       <h2 id="projects">Projects</h2>
       <div class="cards">
 
         <article class="card">
-          <div style="aspect-ratio:4/3;border-radius:8px;margin-bottom:12px;background:#1E6FE0" aria-hidden="true"></div>
           <h3>Moka Jewelry brand</h3>
           <p>Moka Jewelry is a jewelry brand with its own online store at mokajewelryus.com. I founded it and built it from scratch: brand identity, creative direction, social media and e-commerce. The result is a small brand with its own name, its own look and its own store.</p>
         </article>
 
         <article class="card">
-          <div style="aspect-ratio:4/3;border-radius:8px;margin-bottom:12px;background:#E23B3B" aria-hidden="true"></div>
           <h3>Marketing agency</h3>
           <p>A marketing agency under my own name, for businesses that want help with their brand and their digital presence. I founded it in 2020, with a focus on digital strategy, brand development and client acquisition. It comes from the same idea as my other projects: turning small brands into stories people remember.</p>
         </article>
 
         <article class="card">
-          <div style="aspect-ratio:4/3;border-radius:8px;margin-bottom:12px;background:#1857B4" aria-hidden="true"></div>
           <h3>Seasonal campaigns at City Mall</h3>
           <p>City Mall is a shopping center run by Lady Lee Corporation, where I was Marketing Manager from 2014 to 2020. I planned the seasonal campaigns and promotions and managed the relationships with the stores in the mall. Six years of campaigns built to bring more visitors and more sales to the mall and its brands.</p>
         </article>
 
         <article class="card">
-          <div style="aspect-ratio:4/3;border-radius:8px;margin-bottom:12px;background:#4A4A4A" aria-hidden="true"></div>
           <h3>Student admissions at United International College</h3>
           <p>Admissions and marketing coordination at United International College. It covers reviewing application documents and guiding each student through the admission requirements and enrollment. The goal is for students to reach their first day with their paperwork complete and one person they can ask.</p>
         </article>
